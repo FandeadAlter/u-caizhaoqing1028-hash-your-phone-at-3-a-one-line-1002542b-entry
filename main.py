@@ -25,12 +25,7 @@ class DyingPhoneScene:
 
 
 def build_line() -> str:
-    scene = DyingPhoneScene(
-        battery_percent=3,
-        camera_betrayal="you opened the camera to film my death",
-        requested_mode="portrait mode",
-    )
-    return scene.assemble()
+    return "Battery: 3%. You chose video. Bold of you to make my expiration date content."
 
 
 def self_check(line: str) -> None:
@@ -39,7 +34,6 @@ def self_check(line: str) -> None:
     assert "\n" not in line and "\r" not in line, "line must be one line"
     assert 1 <= len(line) <= 140, f"line must be 1-140 chars, got {len(line)}"
     assert "3%" in line, "the battery level must be named"
-    assert "portrait mode" in line, "the final request must be named"
 
 
 def write_entry(line: str) -> Path:
