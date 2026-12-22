@@ -17,7 +17,9 @@ class Beat:
     text: str
 
     def render(self) -> str:
-        return self.text.strip()
+        # Collapse any internal whitespace runs so the joined line
+        # can never gain double spaces or stray newlines from a beat.
+        return " ".join(self.text.split())
 
 
 def scene_beats() -> tuple[Beat, ...]:
@@ -32,9 +34,18 @@ def scene_beats() -> tuple[Beat, ...]:
     )
 
 
+EXPECTED_ROLES = ("status", "betrayal", "verdict")
+
+
 def assemble(beats: Iterable[Beat]) -> str:
     """Join rendered beats into the single spoken line."""
-    parts = [beat.render() for beat in beats]
+    beat_list = list(beats)
+    roles = [beat.role for beat in beat_list]
+    if len(set(roles)) != len(roles):
+        raise ValueError(f"beat roles must be unique, got {roles}")
+    if tuple(roles) != EXPECTED_ROLES:
+        raise ValueError(f"beat roles must be {EXPECTED_ROLES}, got {tuple(roles)}")
+    parts = [beat.render() for beat in beat_list]
     if not parts or any(not part for part in parts):
         raise ValueError("every beat must contribute non-empty text")
     return " ".join(parts)
@@ -62,11 +73,23 @@ def check_battery_named(line: str) -> None:
     assert "3%" in line, "the battery level must be named"
 
 
+def check_video_named(line: str) -> None:
+    assert "video" in line.lower(), "the owner's choice must be named"
+
+
+def check_sentence_count(line: str) -> None:
+    sentences = [part for part in line.split(".") if part.strip()]
+    assert len(sentences) == 3, f"expected 3 beats, got {len(sentences)}"
+    assert line.endswith("."), "line must end with a full stop"
+
+
 CHECKS: tuple[Callable[[str], None], ...] = (
     check_no_surrounding_whitespace,
     check_single_line,
     check_length,
     check_battery_named,
+    check_video_named,
+    check_sentence_count,
 )
 
 
